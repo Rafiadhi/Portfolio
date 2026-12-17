@@ -1,0 +1,1513 @@
+/* ===================================================================== 
+  PORTOFOLIO — CSS (UPGRADED)
+  Font: Space Grotesk (display) + Inter (body) + Space Mono (label/cursor) 
+===================================================================== */
+
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root{
+  --white:#F4F2ED;
+  --black:#0A0A0C;
+  --gray:#8f8f8f;
+  --accent:#FFB100;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --display: 'Space Grotesk', sans-serif;
+  --display-alt: 'Cal Sans', 'Space Grotesk', sans-serif;
+  --body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Space Mono', monospace;
+}
+
+html,body{
+  width:100%;
+  overflow-x:hidden;
+  background:var(--black);
+  color:var(--white);
+  font-family: var(--body);
+}
+
+/* dipasang/dilepas lewat JS pas popup brandModal (gambar panjang) buka/tutup
+   -- kunci total biar scroll di dalam popup nggak pernah "nembus" ke
+   halaman utama di belakangnya */
+html.modal-scroll-lock, body.modal-scroll-lock{ overflow:hidden; }
+
+img{ -webkit-user-drag:none; user-select:none; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001s !important; transition-duration:.001s !important; }
+}
+
+/* hide native cursor on precise pointers only */
+@media (hover:hover) and (pointer:fine){
+  body{ cursor:none; }
+  a, button{ cursor:none; }
+}
+
+/* ============ CUSTOM CURSOR ============ */
+#cursorDot, #cursorRing{
+  position:fixed; top:0; left:0;
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  will-change:transform;
+}
+#cursorDot{
+  width:6px; height:6px;
+  border-radius:50%;
+  background:var(--accent);
+  transition:opacity .2s;
+}
+#cursorRing{
+  width:40px; height:40px;
+  border-radius:50%;
+  border:1px solid rgba(244,242,237,.5);
+  display:flex; align-items:center; justify-content:center;
+  transition:width .3s var(--ease), height .3s var(--ease), border-color .3s var(--ease), background .3s var(--ease);
+}
+#cursorRing.is-hover{
+  width:88px; height:88px;
+  border-color:transparent;
+  background:var(--white);
+}
+#cursorLabel{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--black);
+  opacity:0;
+  transition:opacity .25s var(--ease);
+  text-align:center;
+  white-space:nowrap;
+}
+#cursorRing.is-hover #cursorLabel{ opacity:1; }
+@media (hover:none), (pointer:coarse){
+  #cursorDot,#cursorRing{ display:none; }
+}
+
+/* ============ SCROLL PROGRESS DOTS ============ */
+#scrollDots{
+  position:fixed; right:22px; top:50%; transform:translateY(-50%);
+  z-index:40;
+  display:flex; flex-direction:column; gap:16px;
+  opacity:0; pointer-events:none;
+  transition:opacity .5s var(--ease);
+}
+#scrollDots.is-visible{ opacity:1; pointer-events:auto; }
+#scrollDots button{
+  width:8px; height:8px; border-radius:50%;
+  background:rgba(244,242,237,.3);
+  border:none;
+  transition:background .3s var(--ease), transform .3s var(--ease);
+}
+#scrollDots button.is-active{
+  background:var(--accent);
+  transform:scale(1.4);
+}
+
+/* ============ KUNCI SCROLL SEBELUM START NOW ============ */
+html.pre-start, html.pre-start body{
+  overflow:hidden;
+  height:100vh;
+}
+html.started #hero{ display:none; }
+
+/* ============ TRANSISI PIXEL/MOSAIC ============
+   Dipakai bareng buat: (1) klik START NOW -> profil 1, dan
+   (2) klik kolom Graphic Designer/Content Creator -> subpage.
+   Grid kotak-kotak kecil menutup layar dengan gelombang diagonal (delay
+   per-kotak beda-beda, diatur lewat JS), lalu terbuka lagi dengan arah
+   gelombang yang sama -> kesannya kotak-kotak itu "mengalir" menutup lalu
+   terus mengalir membuka halaman baru, bukan potongan kasar. */
+#pixelTransition{
+  position:fixed; inset:0;
+  z-index:999;
+  pointer-events:none;
+  display:grid;
+  grid-template-columns:repeat(var(--pt-cols,14), 1fr);
+  grid-template-rows:repeat(var(--pt-rows,8), 1fr);
+}
+.pixel-tile{
+  background:#0a0a0a;
+  transform:scale(0);
+  transition:transform .4s cubic-bezier(.4,0,.2,1);
+}
+#pixelTransition.covering .pixel-tile{ transform:scale(1); }
+
+/* ---- TEKS TRANSISI KLIK START NOW ----
+   Animasi penutup layarnya tetap pakai kotak-kotak pixel yang sama
+   (#pixelTransition, warna solid, tanpa gambar), teks ini cuma nempel
+   di atasnya biar kebaca pas layar ketutup. */
+#startTransitionText{
+  position:fixed; inset:0;
+  z-index:1000;
+  display:flex; align-items:center; justify-content:center;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .3s var(--ease);
+}
+#startTransitionText.is-visible{ opacity:1; }
+.start-transition-text{
+  font-family:var(--display-alt); /* Cal Sans */
+  font-size:clamp(12px, 1.4vw, 16px); /* diperkecil */
+  color:var(--white);
+  letter-spacing:.03em;
+}
+
+/* ============ PAGE 2 — PROFIL SLIDES ============ */
+#page2{ width:100vw; }
+
+.profile-slide{
+  position:relative;
+  width:100vw; height:100vh;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+} 
+.profile-bg{
+  position:absolute; inset:0;
+  background-size:cover; background-position:center;
+  background-color:#111;
+}
+.profile-overlay{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  object-position: var(--overlay-pos, center);
+  /* langsung tampil: tanpa fade-in / geser naik */
+}
+
+/* ---- TEKS STATISTIK + ANGKA NAIK (Profil 2) ----
+   Semua ukuran/posisi diukur dari gambar referensi 2560x1440, lalu dikali
+   --px (= 1 piksel gambar). Kotaknya dibuat 16:9 & ikut skala "cover" seperti
+   gambar layer 1, jadi teks selalu pas di tempat yang sama di layar apa pun.
+   Isi teks/angka: PROFILE2_STATS di script.js. */
+.profile-stats{
+  --px:calc(max(1vw, 1.77778vh) / 25.6);
+  --stats-dim:.5;                       /* kecerahan teks saat kursor jauh (0-1) */
+  position:absolute; left:50%; top:50%;
+  width:max(100vw, 177.7778vh);
+  height:max(56.25vw, 100vh);
+  transform:translate(-50%, -50%);
+  pointer-events:none;
+  color:#fff;
+  font-family:'Montserrat', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.profile-stats-layer{ position:absolute; inset:0; }
+.profile-stats-base{ opacity:var(--stats-dim); }
+
+/* lapisan cerah: cuma kelihatan di bulatan (radius --spot-r) yang mengikuti kursor */
+.profile-stats-glow{
+  --spot-r:calc(var(--px) * 340);       /* GANTI DI SINI: radius bulatan cerah */
+  opacity:0;
+  transition:opacity .45s var(--ease);
+  -webkit-mask-image:radial-gradient(circle var(--spot-r) at var(--mx, 50%) var(--my, 50%), #000 25%, transparent 100%);
+          mask-image:radial-gradient(circle var(--spot-r) at var(--mx, 50%) var(--my, 50%), #000 25%, transparent 100%);
+}
+.profile-stats.is-near .profile-stats-glow{ opacity:1; }
+@media (hover:none){                    /* layar sentuh tidak punya kursor -> selalu cerah */
+  .profile-stats-base{ opacity:1; }
+  .profile-stats-glow{ display:none; }
+}
+
+.profile-stat{
+  position:absolute;
+  top:calc(var(--px) * 897);
+  left:calc(var(--px) * var(--x));
+}
+.profile-stat-num{
+  margin-left:-.03em;
+  font-weight:500;
+  font-size:calc(var(--px) * 282);
+  line-height:1;
+  letter-spacing:-.05em;
+  white-space:nowrap;
+}
+.profile-stat-label{
+  margin-top:calc(var(--px) * 4);
+  font-weight:400;
+  font-size:calc(var(--px) * 38);
+  line-height:1;
+  color:#fafafa;
+  white-space:nowrap;
+}
+.profile-stat-rule{
+  margin:calc(var(--px) * 20) 0 0 calc(var(--px) * 3);
+  width:calc(var(--px) * 178);
+  height:calc(var(--px) * 2);
+  background:rgba(255,255,255,.17);
+}
+.profile-stat-desc{
+  margin:calc(var(--px) * 21) 0 0 0;
+  font-weight:500;
+  font-size:calc(var(--px) * 16);
+  line-height:calc(var(--px) * 22);
+  color:rgba(254,254,254,.82);
+  white-space:nowrap;
+}
+
+/* ---- OVERLAY KE-2: muncul dalam bulatan "cairan" mengikuti kursor ----
+   Jauh dari kursor / kursor belum masuk -> tetap overlay 1 (opacity 0 di sini).
+   Kursor masuk ke gambar -> overlay ini fade-in, tapi cuma kelihatan di area
+   bulat mengikuti posisi kursor. Tepinya sekarang BURAM/SOFT (bukan garis
+   tegas lagi) lewat mask-image radial-gradient, biar kesannya lebih halus
+   kayak sorotan cahaya, bukan potongan bulat kasar.
+   Ukuran bulatannya: --spot-r. Lebar area buram di tepi: --spot-fade. */
+.profile-overlay-alt{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  object-position: var(--overlay-pos, center);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .45s var(--ease);
+  --spot-r:90px;
+  --spot-fade:60px;
+  mask-image: radial-gradient(circle var(--spot-r) at var(--mx,50%) var(--my,50%), #000 calc(100% - var(--spot-fade)), transparent 100%);
+  -webkit-mask-image: radial-gradient(circle var(--spot-r) at var(--mx,50%) var(--my,50%), #000 calc(100% - var(--spot-fade)), transparent 100%);
+  filter: drop-shadow(0 0 18px rgba(0,0,0,.0));
+}
+.profile-slide:hover .profile-overlay-alt{ opacity:1; }
+
+/* =====================================================================
+   PROFIL 1 — TUMPUKAN 3 GAMBAR (background, orang, teks) + tombol PNG
+   "tap to know me". Semua gambar (1, 2, 3) FULL 1 LAYAR & object-fit:cover
+   supaya ukuran/rasionya sama persis satu sama lain.
+   - Ganti gambar 1 (bg) & 2 (orang): PROFILE1.bg / .overlay di script.js
+   - Ganti gambar 3 (teks, PNG): PROFILE1.overlay2 di script.js
+   - Ganti PNG tombol "tap to know me": PROFILE1_TAP_BTN_IMG di script.js
+     (ukuran diatur lewat --tap-btn-w di bawah — GANTI DI SINI)
+   - Ganti GIF transisi & durasinya: PROFILE1_TRANSITION_GIF /
+     PROFILE1_GIF_DURATION di script.js
+   - Kekuatan parallax: lihat komentar di script.js bagian "TUMPUKAN PROFIL 1"
+===================================================================== */
+.profile-stack{
+  position:absolute; inset:0;
+  z-index:2;
+  display:flex; align-items:center; justify-content:center;
+}
+.profile-stack-img{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  /* GANTI DI SINI kalau bagian gambar yang kepotong/kelihatan "ga pas" —
+     nilai default: center. Bisa diisi "center top", "50% 20%", dsb. */
+  object-position: var(--stack-img-pos, center);
+  opacity:0;
+  transform:translateY(40px);
+  transition:opacity 1s var(--ease), transform 1s var(--ease);
+}
+.profile-slide.in-view .profile-stack-img-1,
+.profile-slide.in-view .profile-stack-img-2{
+  opacity:1; transform:translateY(0);
+}
+.profile-stack-img-1{ z-index:1; --stack-img-pos: center; }
+.profile-stack-img-2{ z-index:2; --stack-img-pos: center; }
+
+/* Gambar 3 (teks) — TIDAK ikut fade-in scroll seperti 1 & 2, cuma muncul
+   lewat class .is-revealed (dipicu JS setelah gif transisi selesai). */
+.profile-stack-img-3{
+  z-index:3;
+  --stack-img-pos: center;
+  transition:opacity .6s var(--ease), transform 1s var(--ease);
+}
+#slide0.is-revealed .profile-stack-img-3{
+  opacity:1; transform:translateY(0);
+}
+
+/* ---- TOMBOL "tap to know me" (PNG) ----
+   --tap-btn-w = lebar tombol, tinggi menyesuaikan proporsi PNG-nya sendiri
+   (jangan diubah rasionya di PNG, cukup atur lebar di sini). */
+.profile-tap-btn{
+  --tap-btn-w: 170px; /* GANTI DI SINI: lebar tombol "tap to know me" */
+  position:relative; z-index:4;
+  width:var(--tap-btn-w);
+  border:none; background:transparent; padding:0;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity 1s var(--ease) .25s, transform .3s var(--ease);
+}
+.profile-slide.in-view .profile-tap-btn{ opacity:1; }
+.profile-tap-btn:hover{ transform:scale(1.05); }
+.profile-tap-btn img{ display:block; width:100%; height:auto; }
+
+/* Tombol hilang begitu diklik (baik pas gif main maupun setelah gambar 3 muncul) */
+#slide0.is-transitioning .profile-tap-btn,
+#slide0.is-revealed .profile-tap-btn{
+  opacity:0;
+  pointer-events:none;
+}
+
+/* ---- GIF TRANSISI (main sebentar sebelum gambar 3 muncul) ---- */
+.profile-gif-transition{
+  position:absolute; inset:0;
+  z-index:5;
+  width:100%; height:100%;
+  object-fit:cover;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s linear;
+}
+#slide0.is-transitioning .profile-gif-transition{ opacity:1; }
+
+/* ---- TOMBOL CONTACT ME + POPUP 3 ICON BULAT ---- */
+.profile-contact{
+  position:absolute;
+  left:50%; bottom:0;
+  transform:translateX(-50%);
+  padding-bottom:28px;
+  z-index:5;
+  display:flex; flex-direction:column; align-items:center; gap:18px;
+}
+.contact-toggle-btn{
+  border:none;
+  background:transparent;
+  padding:0;
+  cursor:pointer;
+  transition:transform .3s var(--ease);
+}
+.contact-toggle-btn:hover{ transform:scale(1.06); }
+.contact-toggle-btn img{
+  display:block;
+  height:56px;
+  width:auto;
+  object-fit:contain;
+}
+.contact-popup{
+  display:flex; gap:14px;
+}
+.contact-icon-btn{
+  width:52px; height:52px; border-radius:50%;
+  background:#fff;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+  opacity:0; transform:scale(0) translateY(10px);
+  pointer-events:none;
+  transition:transform .35s var(--ease), opacity .3s var(--ease);
+}
+.profile-contact.open .contact-icon-btn{
+  opacity:1; transform:scale(1) translateY(0);
+  pointer-events:auto;
+}
+.profile-contact.open .contact-icon-btn:nth-child(1){ transition-delay:0s; }
+.profile-contact.open .contact-icon-btn:nth-child(2){ transition-delay:.06s; }
+.profile-contact.open .contact-icon-btn:nth-child(3){ transition-delay:.12s; }
+.contact-icon-btn img{ width:58%; height:58%; object-fit:contain; }
+
+/* ============ PAGE 4 — PILIH ARSIP (2 KOTAK 3D) ============
+   Dua kotak Design / Content: miring 3D mengikuti kursor, kotak yang disorot
+   melebar & yang lain mengecil. Semua class diawali "choose-" supaya tidak
+   bentrok dengan .card / .menu milik Content Archive (#rightSubpage).
+   Gambar kotak: CHOOSE_LEFT_IMG / CHOOSE_RIGHT_IMG di script.js.
+   Judul memakai font "Call Sans": taruh file BOLD di fonts/CallSans-Bold.woff2.
+   Kalau belum ada, otomatis pakai Montserrat ExtraBold. */
+@font-face {
+  font-family: "Call Sans";
+  src: local("Call Sans Bold"), local("CallSans-Bold"),
+       url("fonts/CallSans-Bold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+#page4{
+  /* palet halaman ini (dipakai hanya di dalam #page4) */
+  --c-bg:   #000000;
+  --c-deep: #333333;
+  --c-soft: #B0B0B0;
+  --c-text: #FEFEFE;
+  --c-blue: #0000FF;
+  --choose-radius: 48px;
+
+  display:flex; align-items:center; justify-content:center;
+  color:var(--c-text);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, var(--c-deep), transparent 70%),
+    var(--c-bg);
+}
+
+.choose-menu{
+  width:min(1180px, 92vw);
+  height:min(720px, 84vh);
+  display:flex;
+  gap:28px;
+  font-family:"Montserrat", sans-serif;
+}
+
+.choose-card{
+  flex:1;
+  position:relative;
+  display:block;
+  color:inherit;
+  outline:none;
+  opacity:0; /* muncul lewat animasi begitu #page4 terlihat (class .in-view) */
+  transition:flex .9s var(--ease);
+}
+#page4.in-view .choose-card{ animation:chooseEnter 1.2s var(--ease) both; }
+#page4.in-view .choose-card:nth-child(2){ animation-delay:.15s; }
+
+/* kotak yang disorot melebar, yang lain mengecil (seperti pilih karakter di game) */
+.choose-card:is(:hover, :focus-visible){ flex:1.3; }
+.choose-menu:has(.choose-card:is(:hover, :focus-visible)) .choose-card:not(:is(:hover, :focus-visible)){ flex:.8; }
+
+@keyframes chooseEnter{
+  from{ opacity:0; transform:translateY(70px) rotateX(14deg) scale(.94); }
+  to  { opacity:1; transform:none; }
+}
+
+/* ---- 3D ---- */
+.choose-card__float{ position:absolute; inset:0; }
+#page4.in-view .choose-card__float{ animation:chooseFloat 7s ease-in-out infinite; }
+#page4.in-view .choose-card:nth-child(2) .choose-card__float{ animation-delay:-3.5s; }
+
+@keyframes chooseFloat{
+  0%, 100%{ transform:translateY(0); }
+  50%     { transform:translateY(-10px); }
+}
+
+.choose-card__tilt{
+  position:absolute; inset:0;
+  transform-style:preserve-3d;
+  transform:
+    perspective(1200px)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg))
+    translateZ(var(--lift, 0px))
+    scale(var(--s, 1));
+  will-change:transform;
+}
+
+.choose-card__body{
+  position:absolute; inset:0;
+  overflow:hidden;
+  border-radius:var(--choose-radius);
+  background:linear-gradient(160deg, var(--c-deep), var(--c-bg));
+  box-shadow:
+    0 40px 70px -30px color-mix(in srgb, var(--c-bg) 90%, black),
+    0 0 0 1px color-mix(in srgb, var(--c-soft) 14%, transparent);
+  transition:box-shadow .6s var(--ease);
+}
+.choose-card:is(:hover, :focus-visible) .choose-card__body{
+  box-shadow:
+    0 60px 90px -30px color-mix(in srgb, var(--c-bg) 95%, black),
+    0 0 0 1px var(--c-blue),
+    0 0 60px -10px color-mix(in srgb, var(--c-blue) 55%, transparent);
+}
+
+/* area gambar: parallax mengikuti kursor */
+.choose-card__media{
+  position:absolute; inset:-6%;
+  background-image:var(--img, linear-gradient(145deg, var(--c-blue), var(--c-bg) 75%));
+  background-size:cover;
+  background-position:center;
+  transform:
+    translate3d(calc(var(--px, 0) * -22px), calc(var(--py, 0) * -22px), 0)
+    scale(1.05);
+  transition:filter .6s var(--ease);
+  filter:saturate(.85) brightness(.8);
+}
+.choose-card:is(:hover, :focus-visible) .choose-card__media{ filter:saturate(1) brightness(1); }
+
+/* gradasi bawah supaya judul terbaca */
+.choose-card__body::after{
+  content:"";
+  position:absolute; inset:0;
+  background:linear-gradient(to top, color-mix(in srgb, var(--c-bg) 85%, transparent), transparent 55%);
+  pointer-events:none;
+}
+
+/* kilau mengikuti kursor */
+.choose-card__glare{
+  position:absolute; inset:0;
+  z-index:1;
+  opacity:0;
+  pointer-events:none;
+  background:radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%),
+             color-mix(in srgb, var(--c-blue) 70%, transparent), transparent 60%);
+  mix-blend-mode:soft-light;
+  transition:opacity .5s var(--ease);
+}
+.choose-card:is(:hover, :focus-visible) .choose-card__glare{ opacity:1; }
+
+/* bingkai tipis melayang di depan gambar */
+.choose-card__frame{
+  position:absolute; inset:16px;
+  border-radius:calc(var(--choose-radius) - 16px);
+  border:1px solid color-mix(in srgb, var(--c-soft) 30%, transparent);
+  transform:translateZ(40px);
+  pointer-events:none;
+  transition:border-color .6s var(--ease), inset .6s var(--ease);
+}
+.choose-card:is(:hover, :focus-visible) .choose-card__frame{
+  inset:12px;
+  border-color:var(--c-blue);
+}
+
+/* judul paling depan */
+.choose-card__title{
+  position:absolute;
+  left:40px; bottom:38px;
+  transform:translateZ(85px);
+  font-family:"Call Sans", "Montserrat", sans-serif;
+  font-weight:800;
+  font-size:clamp(2rem, 4.2vw, 3.6rem);
+  line-height:.95;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+  pointer-events:none;
+}
+.choose-card__title span{
+  display:block;
+  margin-bottom:12px;
+  font-family:"Montserrat", sans-serif;
+  font-weight:500;
+  font-size:.85rem;
+  letter-spacing:.02em;
+  text-transform:none;
+  color:var(--c-soft);
+}
+
+/* sesaat setelah diklik (sebelum transisi pixel menutup layar) */
+.choose-card.is-leaving{ pointer-events:none; }
+
+/* Sengaja TIDAK ada media query yang menumpuk kotak jadi vertikal di layar
+   kecil -- sesuai aturan portofolio ini: tampilan di HP sama seperti desktop. */
+@media (prefers-reduced-motion: reduce){
+  #page4 .choose-card{ opacity:1; animation:none !important; }
+  #page4 .choose-card__float{ animation:none !important; }
+  .choose-card, .choose-card__tilt, .choose-card__media{ transition:none; }
+}
+
+/* ============ SUBPAGES UMUM ============ */
+.subpage{
+  position:fixed; inset:0;
+  background:#0a0a0a;
+  z-index:50;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  opacity:0;
+  transform:scale(1.06);
+  transition: opacity .8s var(--ease), transform .9s var(--ease);
+  pointer-events:none;
+}
+.subpage.visible{ opacity:1; transform:scale(1); pointer-events:auto; }
+.subpage.hidden{ display:none; }
+
+.back-btn{
+  position:absolute; left:24px; bottom:24px;
+  width:48px; height:48px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,0.08);
+  border:none; border-radius:50%;
+  opacity:0;
+  transition:background .3s var(--ease), transform .3s var(--ease);
+  animation: fadeIn .5s var(--ease) .3s forwards;
+}
+.back-btn:hover{ background:rgba(255,255,255,0.16); transform:scale(1.06); }
+.back-btn img{ width:20px; height:20px; filter:brightness(0) invert(1); }
+@keyframes fadeIn{ to{ opacity:1; } }
+
+.subpage-title{
+  font-family:var(--display-alt); font-weight:700;
+  text-transform:uppercase;
+  font-size:clamp(28px,4.4vw,56px);
+  margin-bottom:16px; letter-spacing:.5px;
+  position:relative; z-index:2;
+}
+
+/* ============ LEFT SUBPAGE — BACKGROUND REVEAL (gambar ke-3) ============ */
+/* 2 layer ditumpuk, saling gantian dipakai sebagai "layer yang baru masuk"
+   supaya transisi ganti background selalu crossfade halus (bukan loncat),
+   sama seperti teknik crossfade 2 layer. */
+.archive-bg-layer{
+  position:absolute; inset:0;
+  background-size:cover; background-position:center;
+  opacity:0;
+  transform:scale(1.06);
+  transition:opacity .7s var(--ease), transform 1s var(--ease);
+  will-change:opacity, transform;
+  z-index:0;
+  filter:brightness(.5) saturate(1.05);
+  pointer-events:none;
+}
+.archive-bg-layer.is-visible{ opacity:1; transform:scale(1); }
+
+.archive-darken{
+  position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(10,10,12,.88) 0%, rgba(10,10,12,.4) 38%, rgba(10,10,12,.92) 100%);
+  z-index:1;
+  pointer-events:none;
+}
+
+#leftSubpage .back-btn{ z-index:2; }
+
+#leftSubpage{
+  /* abu-abu gelap default kalau tidak ada teks kategori yang di-hover
+     (archive-bg-layer di atasnya cuma opacity:1 pas ada yang di-hover) */
+  background-color:#232323;
+}
+#leftSubpage .subpage-title{
+  position:absolute; z-index:3;
+  top:5vh; left:6vw; margin:0;
+}
+
+.archive-bottom-fade{
+  position:absolute; left:0; right:0; bottom:0;
+  height:30vh;
+  background:linear-gradient(100deg, rgba(10,10,12,0) 0%, rgba(8,8,10,.92) 70%, #060608 100%);
+  z-index:1;
+  pointer-events:none;
+}
+
+/* Kotak yang bisa di-scroll sendiri -- titik AWAL-nya (top) TETAP di sini
+   walau daftar kategorinya di-scroll ke bawah, karena yang scroll cuma isi
+   di dalam kotak ini, bukan seluruh halaman.
+   GANTI DI SINI kalau mau titik mulai daftarnya lebih tinggi/rendah. */
+.archive-cat-wrap{
+  position:absolute;
+  left:6vw; right:6vw;
+  top:34vh; bottom:0;
+  z-index:2;
+  overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:none;
+}
+.archive-cat-wrap::-webkit-scrollbar{ display:none; }
+
+.archive-cat-list{
+  display:flex; flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  padding-bottom:12vh;
+}
+
+/* Tiap baris teks kategori -- persis pola "How I Work" di closing1:
+   teks SELALU PUTIH, yang berubah cuma kotak birunya (di belakang teks,
+   bertekstur noise) pas di-hover. */
+.archive-cat-line{
+  position:relative;
+  display:inline-block;
+  overflow:hidden;
+  cursor:pointer;
+  flex:0 0 auto;
+}
+.archive-cat-text{
+  position:relative;
+  z-index:2;
+  display:block;
+  font-family:var(--display-alt); /* Cal Sans */
+  font-weight:800;
+  font-size:clamp(98px, 6.6vw, 108px); /* GANTI DI SINI kalau mau lebih besar/kecil */
+  line-height:0.93;
+  letter-spacing:-.01em;
+  color:var(--white);
+  text-transform:uppercase;
+}
+.archive-cat-box{
+  position:absolute; inset:0;
+  z-index:1;
+  background-color:#0043FF; /* GANTI DI SINI kalau mau warna kotak beda */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-blend-mode:overlay;
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .45s cubic-bezier(.65,0,.35,1);
+}
+.archive-cat-line:hover .archive-cat-box,
+.archive-cat-line:focus-visible .archive-cat-box{
+  transform:scaleX(1);
+}
+@media (max-width:640px){
+  .archive-cat-wrap{ left:5vw; right:5vw; }
+}
+
+/* ============ RIGHT SUBPAGE — CONTENT ARCHIVE (kode baru) ============
+   Hero "CONTENT ARCHIVE" 3D + menu kategori + grid video + pemutar popup.
+   Isi datanya diatur di script.js (cari "GANTI DI SINI: CONTENT ARCHIVE").
+   Semua selector di-scope ke #rightSubpage supaya warna/variabel & class umum
+   (.grid, .card, .menu, .modal, dll) TIDAK bentrok dengan CSS portofolio utama.
+   Kursornya memakai kursor custom portofolio (#cursorDot / #cursorRing). */
+/* Palet: putih, abu, biru, abu gelap, hitam (dipakai hanya di dalam halaman ini) */
+#rightSubpage{
+  --white:#FEFEFE;--gray:#B0B0B0;--blue:#0000FF;--dark:#333333;--black:#000000;
+  --e:cubic-bezier(.65,0,.35,1);--soft:cubic-bezier(.22,1,.36,1);
+  --line:color-mix(in srgb,var(--white) 20%,transparent);
+  --disp:'Cal Sans','Call Sans','Montserrat',system-ui,sans-serif;
+  --bg:radial-gradient(120% 95% at 82% 0%,var(--dark) 0%,color-mix(in srgb,var(--dark) 40%,var(--black)) 45%,var(--black) 80%);
+  background-color:var(--black);background-image:var(--bg);
+  color:var(--white);font-family:'Montserrat',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+}
+/* tombol Back bawaan portofolio harus di atas grid & di bawah popup pemutar */
+#rightSubpage .back-btn{z-index:130}
+/* reset kecil (specificity 0 supaya tidak menimpa style tombol/link bawaan portofolio) */
+:where(#rightSubpage) a{color:inherit;text-decoration:none}
+:where(#rightSubpage) ul{list-style:none}
+:where(#rightSubpage) button{font:inherit;color:inherit;background:none;border:0}
+/* efek noise halus di atas halaman (kursor memakai kursor custom portofolio, jadi tidak ada kursor sendiri di sini) */
+#rightSubpage .noise{position:absolute;inset:0;z-index:170;pointer-events:none;opacity:.17;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#rightSubpage .stage{position:absolute;inset:0;perspective:1700px;z-index:2;overflow:hidden}
+#rightSubpage .view{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:clamp(28px,4vw,52px) clamp(24px,8vw,140px) 12vh}
+#rightSubpage .view::-webkit-scrollbar{display:none}
+/* wipe biru */
+#rightSubpage .wipe{position:relative;display:inline-block;isolation:isolate;transition:color .45s var(--soft)}
+#rightSubpage .wipe::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--blue);transform:scaleX(0);transform-origin:right;transition:transform .55s var(--e)}
+#rightSubpage .wipe:hover::before,#rightSubpage a:hover>.wipe::before,#rightSubpage a:focus-visible>.wipe::before,#rightSubpage li.on .wipe::before,#rightSubpage .dock a.on>.wipe::before{transform:scaleX(1);transform-origin:left}
+/* atas + judul */
+#rightSubpage .top{display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;letter-spacing:.04em}
+#rightSubpage .top img{height:1.4em;vertical-align:middle;margin-right:.7em}
+#rightSubpage .hero{font-family:var(--disp);font-weight:400;font-size:clamp(3.6rem,12vw,11rem);line-height:.92;letter-spacing:-.02em;margin:9vh 0 4vh;transform-origin:left center;transform-style:preserve-3d;transition:transform .3s ease-out}
+#rightSubpage .ln{display:block;transform-style:preserve-3d;white-space:nowrap}
+#rightSubpage .hero span span{display:inline-block;opacity:0;transform:rotateX(-100deg) translateY(70%);transform-origin:50% 100%;transition:transform 1.2s var(--soft),opacity .8s,color .3s;transition-delay:calc(var(--i)*55ms + .1s)}
+#rightSubpage .hero.in span span{opacity:1;transform:none}
+#rightSubpage .hero.in span span:hover{transform:translateZ(90px) rotate(-5deg);color:var(--blue);transition-delay:0s}
+#rightSubpage .intro{max-width:46ch;margin-bottom:10vh;font-size:.82rem;line-height:1.7;color:var(--gray)}
+/* REELS / TVC */
+#rightSubpage .menu{display:flex;flex-wrap:wrap;gap:0 2.5vw;border-top:1px solid var(--line);margin-bottom:12vh}
+#rightSubpage .menu li{transition:opacity .4s}
+#rightSubpage .menu li:not(.on){opacity:.5}
+#rightSubpage .menu li:hover{opacity:1}
+#rightSubpage .menu a{display:flex;justify-content:space-between;align-items:center;padding:3vh 0;transition:transform .8s var(--soft)}
+#rightSubpage .menu a:hover{transform:translate3d(1vw,0,40px)}
+#rightSubpage .menu .wipe{font-family:var(--disp);font-size:clamp(1.6rem,3.3vw,3.3rem);line-height:1.1;letter-spacing:-.01em;text-transform:uppercase;padding:.1em .22em;margin-left:-.22em}
+/* menu kategori yang menempel (dock) */
+#rightSubpage .dock{position:absolute;top:0;left:0;right:0;z-index:120;display:flex;gap:2.5vw;overflow-x:auto;scrollbar-width:none;padding:14px clamp(24px,8vw,140px);background:color-mix(in srgb,var(--black) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);transform:translateY(-101%);transition:transform .6s var(--e)}
+#rightSubpage .dock.show{transform:none}
+#rightSubpage .dock::-webkit-scrollbar{display:none}
+#rightSubpage .dock a{flex:none;opacity:.5;transition:opacity .4s}
+#rightSubpage .dock a.on,#rightSubpage .dock a:hover{opacity:1}
+#rightSubpage .dock .wipe{font-family:var(--disp);font-size:clamp(1.1rem,1.8vw,1.6rem);line-height:1.1;letter-spacing:-.01em;text-transform:uppercase;padding:.12em .4em}
+/* grid video */
+#rightSubpage .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:8vh 2vw;align-items:start;grid-auto-flow:dense;perspective:1400px;padding-bottom:10vh}
+#rightSubpage .card{grid-column:span 3}
+#rightSubpage .card.l{grid-column:span 6}
+#rightSubpage .l .ph{aspect-ratio:16/9}
+#rightSubpage .card{opacity:0;transform:translateY(80px) rotateX(-20deg);transform-origin:50% 100%;transition:transform 1.3s var(--soft),opacity 1s var(--soft)}
+#rightSubpage .card.in{opacity:1;transform:none}
+#rightSubpage .ph{position:relative;aspect-ratio:9/16;border-radius:20px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,var(--dark),color-mix(in srgb,var(--blue) var(--p),var(--black)));transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--soft)}
+#rightSubpage .ph img,#rightSubpage .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12);transition:transform 1.4s var(--soft)}
+#rightSubpage .card:hover .ph img,#rightSubpage .card:hover .ph video{transform:scale(1.02)}
+#rightSubpage .ph iframe.tt,#rightSubpage .ph iframe.yt{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;transform:scale(1.02)}
+#rightSubpage .ph video.cv{opacity:0;transition:opacity .35s}
+#rightSubpage .ph video.cv.on{opacity:1}
+#rightSubpage .ph .num{font-family:var(--disp);font-size:clamp(3rem,7vw,6rem)}
+#rightSubpage .ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),color-mix(in srgb,var(--white) 25%,transparent),transparent 55%);opacity:0;transition:opacity .4s}
+#rightSubpage .card:hover .ph::after{opacity:1}
+#rightSubpage .card h3{margin-top:2.6vh;font-family:var(--disp);font-weight:400;font-size:clamp(1.4rem,2.4vw,2.2rem);line-height:1.05;text-transform:uppercase}
+#rightSubpage .card p{margin-top:.9em;font-size:.9rem;line-height:1.6;color:var(--gray)}
+/* modal pemutar */
+#rightSubpage .modal{position:absolute;inset:0;z-index:160;display:grid;place-items:center;perspective:1500px;background:color-mix(in srgb,var(--black) 92%,transparent);backdrop-filter:blur(16px);opacity:0;visibility:hidden;transition:.5s}
+#rightSubpage .modal.open{opacity:1;visibility:visible}
+#rightSubpage .phone{height:min(86vh,780px);aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:1px solid var(--blue);background:var(--dark);transform:rotateY(-80deg) scale(.7);transition:transform .9s var(--soft)}
+#rightSubpage .modal.open .phone{transform:none}
+#rightSubpage .phone.land{height:auto;width:min(86vw,1100px);aspect-ratio:16/9;border-radius:18px}
+#rightSubpage .phone video,#rightSubpage .phone iframe{width:100%;height:100%;border:0;object-fit:cover}
+#rightSubpage .phone .ph{width:100%;height:100%;border-radius:0;aspect-ratio:auto}
+#rightSubpage .x,#rightSubpage .nv{position:absolute;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);transition:.4s}
+#rightSubpage .x{top:22px;right:4vw}
+#rightSubpage .nv{top:50%}
+#rightSubpage .nv.p{left:3vw}
+#rightSubpage .nv.n{right:3vw}
+#rightSubpage .x:hover,#rightSubpage .nv:hover{background:var(--blue);border-color:var(--blue)}
+#rightSubpage .mi{position:absolute;bottom:18px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray)}
+@media(max-width:1100px){
+  #rightSubpage .card{grid-column:span 4}
+  #rightSubpage .card.l{grid-column:span 8}
+}
+@media(max-width:800px){
+  #rightSubpage .grid{gap:7vh 4vw}
+  #rightSubpage .card{grid-column:span 6}
+  #rightSubpage .card.l{grid-column:1/13}
+  #rightSubpage .nv{top:auto;bottom:18px}
+  #rightSubpage .mi{display:none}
+}
+
+/* ============ POPUP UMUM ============ */
+.popup-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.95);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+}
+.popup-overlay.visible { opacity: 1; pointer-events: auto; }
+
+.close-x{
+  position: absolute; top: 24px; right: 32px;
+  background: none; border: none; color: #fff;
+  font-size: 32px; z-index: 110;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+
+
+/* ============ BRAND MODAL ============ */
+/* Sebelumnya tiap gambar dipaksa pas 1 layar penuh (background-size:cover,
+   height:100vh) -- sekarang gambar ditampilkan UTUH di lebar penuh modal
+   (bisa lebih tinggi dari 1 layar, misal gambar 1600x2000px), dan
+   track-nya yang di-scroll buat lihat seluruh gambarnya. */
+.brand-modal-track{
+  width:100%; height:100%;
+  overflow-y:auto;
+  /* GANTI DI SINI kalau masih ada kasus scroll nembus ke halaman utama --
+     ini kunci utamanya: begitu scroll di dalam sini mentok atas/bawah,
+     browser TIDAK lanjut nge-scroll elemen di belakangnya (halaman utama) */
+  overscroll-behavior:contain;
+}
+.brand-modal-page{
+  width:100%;
+  display:flex; justify-content:center;
+  position:relative;
+}
+.brand-modal-img{
+  display:block;
+  width:100%;
+  height:auto;      /* tinggi ikut rasio asli gambar -> boleh lebih tinggi dari layar, otomatis discroll */
+}
+.brand-modal-page a.brand-link{ position:absolute; inset:0; display:block; }
+
+/* ============ KINETIC TEXT (closing) ============ */
+.kinetic-text{ overflow:hidden; }
+.kinetic-line{
+  display:block;
+  transform:translateY(110%);
+  transition:transform .9s var(--ease);
+}
+.kinetic-text.in-view .kinetic-line{ transform:translateY(0); }
+
+/* ============ CLOSING ============ */
+.closing-slide{
+  position:relative;
+  width:100vw; height:100vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; gap:20px;
+  background:#050505; padding:0 6vw;
+  overflow:hidden;
+}
+.closing-slide h2{ position:relative; z-index:2; font-family:var(--display); font-weight:600; font-size:clamp(28px,5vw,64px); letter-spacing:-1px; }
+.closing-slide p{ position:relative; z-index:2; color:var(--gray); max-width:520px; }
+
+/* ---- CLOSING 1: setengah lingkaran (PNG buatanmu sendiri) mepet di atas
+   halaman -> klik -> background hitam "terbuka" jadi putih polos (radius
+   melebar dari titik itu), sekaligus gambar tombolnya ikut hilang ---- */
+.closing1-reveal-bg{
+  position:absolute; inset:0;
+  background:#000000;
+  clip-path: circle(0% at var(--rx,50%) var(--ry,0%));
+  transition: clip-path 1.1s cubic-bezier(.65,0,.35,1);
+  z-index:0;
+  overflow:hidden;
+}
+.closing1-reveal-bg.revealed{
+  clip-path: circle(150% at var(--rx,50%) var(--ry,0%));
+}
+.closing1-reveal-img{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  z-index:0;
+}
+
+/* ---- 3 baris teks (How I Work / Experience-Clients / Services & Pricing) ----
+   Font Cal Sans, besar seperti referensi. Teksnya SELALU PUTIH -- yang
+   berubah cuma kotak birunya (di belakang teks, bertekstur noise), jadi
+   teks tidak ikut berubah warna sama sekali. */
+.closing1-lines{
+  position:absolute;
+  left:6vw; bottom:8vh;
+  right:6vw;
+  z-index:2;
+  display:flex; flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+}
+.closing1-line{
+  position:relative;
+  display:inline-block;
+  overflow:hidden; /* biar kotak birunya ke-crop rapi sesuai bentuk teks */
+  cursor:pointer;
+}
+.closing1-line-text{
+  position:relative;
+  z-index:2;
+  display:block;
+  font-family:var(--display-alt); /* Cal Sans */
+  font-weight:800;
+  font-size:clamp(34px, 8.4vw, 128px); /* GANTI DI SINI kalau mau lebih besar/kecil lagi */
+  line-height:1.02;
+  letter-spacing:-.01em;
+  color:var(--white);
+  text-transform:uppercase;
+}
+.closing1-line-box{
+  position:absolute; inset:0;
+  z-index:1;
+  background-color:#0043FF; /* GANTI DI SINI kalau mau warna kotak beda */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-blend-mode:overlay; /* bikin tekstur noise-nya nempel di atas biru */
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .45s cubic-bezier(.65,0,.35,1);
+}
+.closing1-line:hover .closing1-line-box{
+  transform:scaleX(1);
+}
+@media (max-width:640px){
+  .closing1-lines{ left:5vw; bottom:6vh; }
+}
+
+.closing1-reveal-btn{
+  position:absolute;
+  top:0; left:50%;
+  /* INI YANG BIKIN JADI SETENGAH BULAT (-50% ke-2 menariknya ke atas) */
+  transform:translate(-50%, -50%); 
+  
+  /* Pastikan ukurannya tetap ada */
+  width:clamp(180px,24vmin,340px);
+  height:clamp(180px,24vmin,340px);
+  
+  border:2px solid rgba(244,242,237,.35); border-radius:50%; background:#000000;
+  cursor:pointer; z-index:3;
+  transition:opacity .6s var(--ease), transform .6s var(--ease), border-color .6s var(--ease);
+}
+.closing1-reveal-btn:hover{
+  border-color:rgba(244,242,237,.6);
+  transform:translate(-50%, -50%) scale(1.04);
+}
+.closing1-reveal-btn.used{
+  opacity:0;
+  transform:translateX(-50%) scale(.6);
+  pointer-events:none;
+}
+.closing1-reveal-btn img{
+  display:block;
+  width:clamp(180px,24vmin,340px);
+  height:auto;
+  object-fit:contain;
+}
+
+.contact-btn{
+  margin-top:12px; padding:16px 40px;
+  border-radius:999px; border:2px solid #fff;
+  color:#fff; text-decoration:none;
+  font-family:var(--display); font-weight:600;
+  transition: background .35s var(--ease), color .35s var(--ease);
+}
+.contact-btn:hover{ background:#fff; color:#000; }
+.footer-note{ font-family:var(--mono); font-size:12px; color:#555; margin-top:40px; }
+
+/* ============ UTIL ============ */
+.hidden{ display:none !important; }
+
+/* Sengaja TIDAK ada media query yang mengubah layout/ukuran/posisi di layar
+   kecil — sesuai permintaan, tampilan di HP harus persis sama seperti di
+   desktop (elemen tidak resize, tidak reflow/stack ulang, posisi tetap).
+   Karena hampir semua ukuran di file ini pakai vw/vh/%, kontennya tetap
+   otomatis memenuhi layar berapa pun ukurannya, hanya lebih rapat di layar
+   sempit — bukan berubah susunan seperti sebelumnya. */
+/* ============ HALAMAN 2: ARCHIVE (School / Experience / Skills / Programs) ============
+   Semua selector di-scope ke #slide1 supaya TIDAK bentrok dengan halaman lain.
+   Isi datanya: HISTORY_DATA di script.js. 1 unit --k = 1/2560 lebar layar. */
+#slide1{
+  --k:min(calc(100vw / 2560),calc(100vh / 1020));
+  --gap:calc(var(--k) * 158);
+  --line:#b0b0b0;--blue-line:#4a6dff;--text:#a9a9a9;--white:#fff;--mute:#8f8f8f;
+  --th:calc(var(--k) * 122);--tw:calc(var(--k) * 1065);--sw:max(1.5px,calc(var(--k) * 4.5));
+  --io:cubic-bezier(.76,0,.2,1);--out:cubic-bezier(.16,1,.3,1);
+  --font:"Cal Sans","Call Sans","Montserrat",system-ui,sans-serif;--body:"Montserrat",system-ui,sans-serif;
+  --mx:-9999px;--my:-9999px;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tabmask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1065 122'%3E%3Cpath d='M0 122 L62 17 Q71 2 94 2 L971 2 Q994 2 1003 17 L1065 122Z'/%3E%3C/svg%3E");
+  color-scheme:dark;
+  isolation:isolate;
+  background:linear-gradient(#000,#0c0c0d);
+  color:var(--white);
+  font-family:var(--font);
+}
+@media (orientation:portrait){#slide1{--k:calc(100vw / 1900);--gap:calc(var(--k) * 240)}#slide1 .layer{--xa:var(--xp)!important}}
+:where(#slide1) button{font:inherit;color:inherit;background:none;border:0;text-align:left}
+#slide1 :focus-visible{outline:2px solid var(--white);outline-offset:3px}
+#slide1 .noise{position:absolute;inset:0;z-index:50;pointer-events:none;opacity:.05;background-image:var(--noise)}
+
+/* gradient + noise yang memudar jadi hitam di tepi bawah halaman ini */
+#slide1 .fade-b{
+  position:absolute;left:0;right:0;bottom:0;height:24vh;z-index:15;pointer-events:none;isolation:isolate;
+  background:linear-gradient(to bottom,rgba(0,0,0,0) 0%,rgba(0,0,0,.35) 35%,rgba(0,0,0,.8) 75%,#000 100%);
+}
+#slide1 .fade-b::after{
+  content:"";position:absolute;inset:0;background:var(--noise);opacity:.3;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,rgba(0,0,0,.35) 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 45%,rgba(0,0,0,.35) 100%);
+}
+
+/* ---------- layers ---------- */
+#slide1 .archive{position:absolute;inset:0;overflow:hidden}
+#slide1 .layer{
+  --xa:var(--x);--xl:calc(var(--k) * var(--xa));
+  --top:calc(var(--y) * 1vh - var(--th));--cy:var(--top);
+  position:absolute;left:0;right:0;top:var(--top);bottom:min(0px,calc(var(--gap) - var(--top)));z-index:var(--z);display:block;width:100%;
+  pointer-events:none;transition:transform 1.05s var(--io);will-change:transform;
+}
+#slide1 .shape{position:absolute;inset:0;filter:drop-shadow(0 calc(var(--k) * -22) calc(var(--k) * 30) rgba(0,0,0,.85))}
+#slide1 .fill{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 130vw 95vh at 50% 0%,#242426 0%,#1b1b1d 45%,#121214 100%);
+  -webkit-mask-image:var(--tabmask),linear-gradient(#000,#000);mask-image:var(--tabmask),linear-gradient(#000,#000);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:var(--tw) var(--th),100% calc(100% - var(--th) + 1px);mask-size:var(--tw) var(--th),100% calc(100% - var(--th) + 1px);
+  -webkit-mask-position:var(--xl) 0,0 calc(var(--th) - 1px);mask-position:var(--xl) 0,0 calc(var(--th) - 1px);
+}
+#slide1 .fill::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,.93) 62vh);opacity:0;transition:opacity 1s ease .25s}
+#slide1 .fill::after{content:"";position:absolute;inset:0;background:var(--noise);opacity:.12}
+#slide1 .layer.open .fill::before{opacity:1}
+#slide1 .outline{position:absolute;left:var(--xl);top:0;width:var(--tw);height:var(--th);overflow:visible;fill:none;stroke:var(--line);stroke-linejoin:round;stroke-width:var(--sw)}
+#slide1 .outline path{vector-effect:non-scaling-stroke}
+#slide1 .rule{position:absolute;top:calc(var(--th) - var(--sw) / 2);height:var(--sw);background:var(--line)}
+#slide1 .rule.l{left:0;width:var(--xl)}
+#slide1 .rule.r{left:calc(var(--xl) + var(--tw));right:0}
+
+/* garis biru yang muncul dalam lingkaran lembut di sekitar kursor */
+#slide1 .blue{
+  position:absolute;left:0;right:0;top:calc(var(--k) * -40);height:calc(var(--th) + var(--k) * 80);pointer-events:none;
+  filter:drop-shadow(0 0 calc(var(--k) * 7) rgba(74,109,255,.85));
+  -webkit-mask-image:radial-gradient(circle calc(var(--k) * 380) at var(--mx) calc(var(--my) - var(--cy) + var(--k) * 40),#000 0%,rgba(0,0,0,.8) 35%,rgba(0,0,0,.25) 70%,transparent 100%);
+  mask-image:radial-gradient(circle calc(var(--k) * 380) at var(--mx) calc(var(--my) - var(--cy) + var(--k) * 40),#000 0%,rgba(0,0,0,.8) 35%,rgba(0,0,0,.25) 70%,transparent 100%);
+}
+#slide1 .blue>*{transform:translateY(calc(var(--k) * 40))}
+#slide1 .blue .outline{stroke:var(--blue-line)}
+#slide1 .blue .rule{background:var(--blue-line)}
+
+#slide1 .hit{position:absolute;left:0;right:0;top:var(--th);bottom:0;pointer-events:auto}
+#slide1 .label{
+  position:absolute;left:var(--xl);top:0;width:var(--tw);height:var(--th);padding-top:calc(var(--k) * 26);
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:auto;
+  font-family:var(--font);font-weight:400;font-size:calc(var(--k) * 124);line-height:1;text-transform:uppercase;letter-spacing:.01em;
+  color:var(--text);transition:color .35s ease;
+}
+#slide1 button.layer:hover .label,#slide1 button.layer:focus-visible .label,#slide1 .layer.open .label{color:var(--white)}
+#slide1 button.layer:focus-visible{outline:none}
+
+/* ---------- animation states ---------- */
+#slide1 .archive:not(.in) .layer{transform:translateY(105vh)}
+#slide1 .archive.in:not(.settled) .layer{transition:transform 1.35s var(--out) calc(var(--z) * .24s + .1s)}
+#slide1 .archive:not(.settled) :is(.hit,.label){pointer-events:none}
+#slide1 .layer.open{--cy:var(--gap);transform:translateY(calc(var(--gap) - var(--top)))}
+#slide1 .layer.sink{transform:translateY(110vh)}
+#slide1 .archive.is-open .layer.open{transition-delay:0s}
+#slide1 .archive.is-open .layer:not(.open){transition-delay:calc((4 - var(--z)) * .06s)}
+#slide1 .archive.settled:not(.is-open) .layer{transition:transform .95s var(--out) calc(var(--z) * .05s)}
+#slide1 .archive.settled:not(.is-open) .layer.leaving{transition-delay:0s}
+
+/* ---------- isi detail ---------- */
+#slide1 .view{position:absolute;inset:0;z-index:20;pointer-events:none;visibility:hidden;transition:visibility 0s .3s}
+#slide1 .view.on{visibility:visible;transition:none}
+#slide1 .vscroll{position:absolute;left:0;right:0;bottom:var(--vb,0px);top:calc(var(--gap) + var(--th));overflow-y:auto;pointer-events:auto}
+#slide1 .vbody{padding:calc(var(--k) * 52) max(18px,calc(var(--k) * 144)) calc(env(safe-area-inset-bottom,0px) + 120px)}
+#slide1 .view.partial .vscroll{overflow:hidden}
+#slide1 .view.partial .vbody{padding-bottom:0}
+#slide1 .list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--k) * 92) calc(var(--k) * 106)}
+#slide1 .list li{opacity:0;transform:translateY(24px);transition:opacity .25s ease,transform .25s ease}
+#slide1 .view.on .list li{opacity:1;transform:none;transition:opacity .8s var(--out),transform .9s var(--out);transition-delay:calc(.85s + var(--i) * .1s)}
+#slide1 .list h2{font-family:var(--font);font-size:max(1.1rem,calc(var(--k) * 64));font-weight:400;letter-spacing:.005em;line-height:1.15}
+#slide1 .place{margin-top:calc(var(--k) * 14);font-family:var(--body);font-size:max(.78rem,calc(var(--k) * 34));letter-spacing:.06em;color:#cfcfcf}
+#slide1 .note{margin-top:calc(var(--k) * 22);max-width:62ch;font-family:var(--body);font-size:max(.84rem,calc(var(--k) * 36));line-height:1.55;color:#f0f0f0}
+
+#slide1 .back{
+  position:absolute;left:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:48px;height:48px;
+  display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border-radius:50%;
+  opacity:0;pointer-events:none;transition:opacity .3s ease,background .3s,transform .3s;
+}
+#slide1 .view.on .back{opacity:1;pointer-events:auto;transition:opacity .6s ease 1s,background .3s,transform .3s}
+#slide1 .view.on .back:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}
+#slide1 .back img{width:20px;height:20px;filter:brightness(0) invert(1)}
+
+@media (max-width:900px){#slide1 .list{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#slide1 *,#slide1 *::before,#slide1 *::after{transition-duration:.01s!important;transition-delay:0s!important}}
+
+/* =====================================================================
+   PAKSA MODE HORIZONTAL DI HP
+   Overlay #rotateGate (ada di index.html) menutup seluruh halaman saat
+   HP dipegang tegak (portrait), lalu hilang sendiri begitu diputar.
+   - GANTI DI SINI: angka 600px = batas lebar "HP". Naikkan ke 820px kalau
+     tablet portrait juga mau diminta putar layar.
+   - pointer:coarse = perangkat layar sentuh, jadi jendela browser desktop
+     yang sengaja dipersempit TIDAK ikut terblokir.
+===================================================================== */
+#rotateGate{
+  display:none;
+  position:fixed; inset:0;
+  z-index:100000; /* di atas preloader (10000), kursor & film grain (9998-9999) */
+  flex-direction:column; align-items:center; justify-content:center;
+  gap:20px;
+  padding:32px 28px;
+  background:var(--black);
+  color:var(--white);
+  text-align:center;
+  touch-action:none;        /* jari tidak bisa scroll halaman di belakangnya */
+  overscroll-behavior:none;
+}
+#rotateGate h2{
+  font-family:var(--display-alt);
+  font-weight:400;
+  font-size:clamp(22px, 6.4vw, 30px);
+  line-height:1.15;
+  letter-spacing:-.4px;
+  max-width:16ch;
+}
+#rotateGate p{
+  font-family:var(--body);
+  font-size:14px;
+  line-height:1.55;
+  color:rgba(244,242,237,.72);
+  max-width:28ch;
+}
+#rotateGate p.rg-hint{
+  margin-top:8px;
+  font-size:12px;
+  color:var(--gray);
+}
+
+.rg-phone{
+  margin-bottom:12px;
+  color:var(--white);
+  animation:rgTurn 3.4s var(--ease) infinite;
+}
+@keyframes rgTurn{
+  0%, 18%  { transform:rotate(0deg); }
+  48%, 78% { transform:rotate(-90deg); }
+  100%     { transform:rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce){
+  .rg-phone{ animation:none !important; transform:rotate(-90deg); }
+}
+
+@media (orientation:portrait) and (pointer:coarse) and (max-width:600px){
+  #rotateGate{ display:flex; }
+}
+
+
+
+/* =====================================================================
+   EXPERIENCE / CLIENTS — halaman "Selected Brands"
+   Tampil di dalam popup #experienceModal (index.html). Semua variabel
+   warna di-scope ke .brands, jadi tidak bentrok dengan tema utama.
+   Font: Cal Sans (judul) sudah dimuat di atas, Montserrat lewat @import.
+   Tone: hitam #051312 / abu #555555 / biru #3d70ff / putih #ffffff
+===================================================================== */
+
+/* pembungkus scroll di dalam popup (isi bisa lebih tinggi dari 1 layar) */
+.experience-modal-track{
+  width:100%; height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;      /* scroll mentok tidak nembus ke halaman utama */
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,255,255,.25) transparent;
+}
+.experience-modal-track .brands{ min-height:100%; }  /* latar hitam selalu penuh 1 layar */
+
+/* Variabel di-scope ke .brands (bukan :root) supaya aman ditempel ke halaman lain
+     tanpa bentrok sama variabel tema yang sudah ada di sana. */
+  .brands {
+    --bg: #051312;
+    --surface: rgba(85, 85, 85, 0.55);
+    --surface-hover: rgba(85, 85, 85, 0.85);
+    --border: rgba(255, 255, 255, 0.10);
+    --border-hover: rgba(61, 112, 255, 0.55);
+    --blue: #3d70ff;
+    --white: #ffffff;
+    --muted: rgba(255, 255, 255, 0.6);
+    --accent-glow: rgba(61, 112, 255, 0.4);
+    --radius: 22px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--white);
+    font-family: "Montserrat", -apple-system, sans-serif;
+    padding: clamp(64px, 9vw, 120px) 24px;
+  }
+
+  /* satu aura biru lembut di belakang judul, biar hitam-nya tidak terasa flat */
+  .brands::before {
+    content: "";
+    position: absolute;
+    inset: -15% -10%;
+    z-index: -1;
+    background: radial-gradient(560px 420px at 10% 0%, rgba(61, 112, 255, 0.16), transparent 65%);
+    pointer-events: none;
+  }
+
+  .brands__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  .brands__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px 56px;
+    margin-bottom: clamp(40px, 6vw, 72px);
+  }
+
+  .brands__title {
+    margin: 0;
+    max-width: 13ch;
+    font-family: "Cal Sans", "Montserrat", sans-serif;
+    font-weight: 400;
+    font-size: clamp(2.1rem, 1.4vw + 1.7rem, 2.9rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--blue);
+  }
+
+  .brands__desc {
+    margin: 0;
+    max-width: 34ch;
+    color: var(--white);
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.65;
+    opacity: 0.85;
+  }
+
+  .brands__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(12px, 1.8vw, 20px);
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+  }
+
+  .brands__grid.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (min-width: 560px) {
+    .brands__grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 820px) {
+    .brands__grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (min-width: 1080px) {
+    .brands__grid { grid-template-columns: repeat(5, 1fr); }
+  }
+
+  .brand-box {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;               /* gambar memenuhi kotak, tidak ada bingkai kosong */
+    overflow: hidden;         /* gambar ikut terpotong mengikuti sudut rounded */
+    text-decoration: none;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease),
+                border-color 0.5s var(--ease), background 0.5s var(--ease);
+  }
+
+  .brand-box:hover,
+  .brand-box:focus-visible {
+    transform: translateY(-6px);
+    background: var(--surface-hover);
+    border-color: var(--border-hover);
+    box-shadow: 0 24px 46px -22px var(--accent-glow);
+  }
+
+  .brand-box__logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;        /* GANTI ke 'contain' kalau mau logo utuh dengan ruang kosong di sekitarnya */
+    filter: grayscale(1);
+    opacity: 0.6;
+    transition: filter 0.5s var(--ease), opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  }
+
+  .brand-box:hover .brand-box__logo,
+  .brand-box:focus-visible .brand-box__logo {
+    filter: grayscale(0);
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  /* Placeholder yang muncul selama logo PNG-nya belum ada / path-nya salah */
+  .brand-box__placeholder {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-box.is-empty .brand-box__logo { display: none; }
+  .brand-box.is-empty .brand-box__placeholder { display: flex; }
+
+  .brand-box__placeholder-ring {
+    width: 30%;
+    aspect-ratio: 1 / 1;
+    min-width: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-family: "Montserrat", sans-serif;
+    font-weight: 300;
+    font-size: 1.1rem;
+    transition: border-color 0.5s var(--ease), color 0.5s var(--ease);
+  }
+
+  .brand-box:hover .brand-box__placeholder-ring {
+    border-color: var(--border-hover);
+    color: var(--white);
+  }
+
+  .brand-box__placeholder span {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 500;
+    font-size: 0.68rem;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brands__grid,
+    .brand-box,
+    .brand-box__logo,
+    .brand-box__placeholder-ring {
+      transition: none !important;
+    }
+    .brands__grid { opacity: 1; transform: none; }
+  }
+
+
+/* =====================================================================
+   SERVICES & PRICING — popup #servicesModal (iframe berisi halaman jasa)
+   Iframe memenuhi seluruh layar; tombol tutup (.close-x) ada di atasnya.
+===================================================================== */
+#servicesModal{ background:#0a0a0a; }
+.services-frame{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  border:0;
+  background:#0a0a0a;
+  z-index:1;
+}
+#servicesModal .close-x{ z-index:110; }
+/* =====================================================================
+   PERFORMA & SCROLL HALUS (revisi)
+===================================================================== */
+/* film grain statis: 1 tile kecil yang diulang (tanpa blend-mode, tanpa animasi) */
+#grain{
+  position:fixed; inset:0; z-index:9998; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:160px 160px;
+}
+/* halaman yang jauh dari layar tidak ikut di-render -> scroll lebih ringan */
+.profile-slide, .closing-slide{ content-visibility:auto; contain-intrinsic-size:auto 100vh; }
+/* animasi melayang kotak pilihan berhenti saat halamannya tidak terlihat */
+#page4:not(.on-screen) .choose-card__float{ animation-play-state:paused; }
+/* HP / layar sentuh: scroll native + snap per halaman (desktop diatur JS) */
+@media (hover:none){
+  html.started:not(.no-snap){ scroll-snap-type:y mandatory; }
+  .profile-slide, .closing-slide{ scroll-snap-align:start; scroll-snap-stop:always; }
+}
+html.no-snap{ scroll-snap-type:none !important; }
+
+/* =====================================================================
+   OPENING — LOADING (#loader) + HALAMAN AWAL (#hero)
+   Semua selector di-scope ke #loader / #hero supaya tidak bentrok dengan halaman lain.
+===================================================================== */
+#loader,#hero{--white:#fefefe;--gray:#b0b0b0;--blue:#0000ff;--dark:#323232;--black:#020202;--cal:'Cal Sans','Montserrat',sans-serif;--mont:'Montserrat',sans-serif;--ease:cubic-bezier(.77,0,.18,1);font-family:var(--mont);color:var(--white)}
+:is(#loader,#hero) a,:is(#loader,#hero) button{color:inherit;font:inherit;text-decoration:none;background:none;border:0}
+:is(#loader,#hero) :focus-visible{outline:2px solid var(--white);outline-offset:4px}
+#loader{position:fixed;inset:0;z-index:50;background:radial-gradient(ellipse at 50% 35%,var(--blue),var(--black) 72%);overflow:hidden}
+:is(#loader,#hero) .l-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);animation:lbg 6.5s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes lbg{to{opacity:1;transform:scale(1)}}
+:is(#loader,#hero) .l-wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(1rem,4vw,4rem);padding:0 5vw}
+:is(#loader,#hero) .l-ring{width:min(47vh,34vw);aspect-ratio:1;overflow:visible;transform:rotate(-200deg);filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
+:is(#loader,#hero) .l-ring circle{fill:none;stroke:#fff;stroke-width:.5;stroke-dasharray:1;stroke-dashoffset:1}
+:is(#loader,#hero) .l-word,:is(#loader,#hero) .l-count{position:relative;font-family:'Silkscreen',monospace;font-size:clamp(1.1rem,3.4vw,3.2rem);letter-spacing:.12em;white-space:nowrap;animation:rise 1.8s var(--ease) .4s both}
+:is(#loader,#hero) .l-word{justify-self:end}
+:is(#loader,#hero) .l-count{justify-self:start;min-width:4.6ch;animation-delay:.7s}
+@keyframes rise{from{opacity:0;filter:blur(12px);letter-spacing:.5em}to{opacity:1;filter:blur(0);letter-spacing:.12em}}
+:is(#loader,#hero) .glitch::before,:is(#loader,#hero) .glitch::after{content:attr(data-text);position:absolute;inset:0;opacity:0;pointer-events:none}
+:is(#loader,#hero) .glitch::before{color:var(--blue);animation:gl1 3.2s steps(1) infinite}
+:is(#loader,#hero) .glitch::after{color:var(--gray);animation:gl2 3.2s steps(1) infinite}
+:is(#loader,#hero) .l-count::before{animation-delay:-1.3s}
+:is(#loader,#hero) .l-count::after{animation-delay:-1.3s}
+@keyframes gl1{0%,86%,100%{opacity:0}87%{opacity:.9;transform:translate(-5px,0);clip-path:inset(15% 0 60% 0)}90%{opacity:.9;transform:translate(4px,0);clip-path:inset(60% 0 10% 0)}93%{opacity:0}}
+@keyframes gl2{0%,88%,100%{opacity:0}89%{opacity:.9;transform:translate(5px,0);clip-path:inset(45% 0 30% 0)}92%{opacity:.9;transform:translate(-4px,0);clip-path:inset(5% 0 75% 0)}95%{opacity:0}}
+#hero{position:relative;width:100%;height:100vh;z-index:1;visibility:hidden;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,var(--blue),var(--black) 70%)}
+#hero.on{visibility:visible}
+:is(#loader,#hero) .h-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.1);transition:transform 3s cubic-bezier(.16,1,.3,1)}
+#hero.ready .h-bg{transform:scale(1)}
+:is(#loader,#hero) .orbit{position:absolute;left:50%;top:50%;width:min(110vh,130vw);aspect-ratio:1;overflow:visible;pointer-events:none;translate:-50% -50%;scale:2.6;opacity:0;transition:scale 2.6s cubic-bezier(.16,1,.3,1) .7s,opacity 1.4s ease .7s}
+#hero.ready .orbit{scale:1;opacity:1}
+:is(#loader,#hero) .rings circle{transform-box:fill-box;transform-origin:center;fill:none;stroke:rgba(254,254,254,.3);stroke-width:1.6}
+:is(#loader,#hero) .rings .run{stroke:var(--white);stroke-width:3;stroke-linecap:round;animation:spin 38s linear infinite}
+:is(#loader,#hero) .rings .b{animation-duration:30s;animation-direction:reverse}
+:is(#loader,#hero) .rings .c{stroke:var(--gray);stroke-width:2;animation-duration:46s}
+:is(#loader,#hero) .rings .dot{stroke:var(--white);stroke-width:18;stroke-linecap:round;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+:is(#loader,#hero) .t-port{font:400 200px var(--cal);fill:var(--white);letter-spacing:-.05em}
+:is(#loader,#hero) .t-name{font:600 60px var(--mont);fill:var(--white);letter-spacing:.16em}
+:is(#loader,#hero) .bar,:is(#loader,#hero) .burger,:is(#loader,#hero) .archive{opacity:0;translate:0 18px;transition:opacity 1s ease 1.7s,translate 1.2s var(--ease) 1.7s}
+#hero.ready .bar,#hero.ready .burger,#hero.ready .archive{opacity:1;translate:none}
+:is(#loader,#hero) .bar{position:absolute;left:4.2vw;right:4.2vw;bottom:4.5vh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:3}
+:is(#loader,#hero) .lang{justify-self:start;text-align:left;font-weight:600;font-size:clamp(.8rem,1vw,1rem);letter-spacing:.08em}
+:is(#loader,#hero) .lang span{display:inline-block;transition:opacity .18s}
+:is(#loader,#hero) .lang.swap span{opacity:0}
+:is(#loader,#hero) .lang.alt small{display:none}
+:is(#loader,#hero) .cta{display:inline-flex;gap:.7em;padding:1.05em 2.1em;border-radius:99px;background:var(--white);color:var(--black);font-weight:700;font-size:clamp(.85rem,1.1vw,1.05rem);letter-spacing:.04em;transition:transform .35s var(--ease),background .3s,color .3s,box-shadow .3s}
+:is(#loader,#hero) .cta:hover{transform:translateY(-3px);background:var(--blue);color:var(--white);box-shadow:0 10px 40px rgba(0,0,255,.5)}
+:is(#loader,#hero) .cta span{transition:transform .35s var(--ease)}
+:is(#loader,#hero) .cta:hover span{transform:translateX(5px)}
+:is(#loader,#hero) .social{justify-self:end;display:flex;gap:.7rem}
+:is(#loader,#hero) .social a{width:clamp(38px,3.1vw,48px);aspect-ratio:1;display:grid;place-items:center;border:1px solid rgba(255,255,255,.55);border-radius:50%;transition:background .3s,color .3s,transform .35s var(--ease)}
+:is(#loader,#hero) .social a:hover{background:var(--white);color:var(--black);transform:translateY(-3px)}
+:is(#loader,#hero) .social svg{width:46%}
+:is(#loader,#hero) .be{font-weight:700;font-size:.82rem}
+:is(#loader,#hero) .archive{position:absolute;top:clamp(1.2rem,4vh,2.6rem);left:4.2vw;z-index:3;height:36px;display:flex;align-items:center;font-family:var(--cal);font-size:clamp(1.3rem,2vw,1.9rem);letter-spacing:.02em}
+:is(#loader,#hero) .archive::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--blue);box-shadow:0 0 14px rgba(0,0,255,.9);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+:is(#loader,#hero) .archive:hover::after,:is(#loader,#hero) .archive:focus-visible::after{transform:scaleX(1);transform-origin:left}
+:is(#loader,#hero) .burger{position:absolute;top:clamp(1.2rem,4vh,2.6rem);right:4.2vw;z-index:70;width:44px;height:36px;display:grid;align-content:center;gap:7px}
+:is(#loader,#hero) .burger i{display:block;height:2px;background:#fff;transition:transform .5s var(--ease),opacity .3s}
+#hero.open .burger i:nth-child(1){transform:translateY(9px) rotate(45deg)}
+#hero.open .burger i:nth-child(2){opacity:0}
+#hero.open .burger i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+:is(#loader,#hero) .menu{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:center;gap:1.2vh;padding:0 8vw;background:rgba(2,2,2,.94);backdrop-filter:blur(18px);clip-path:inset(0 0 100% 0);visibility:hidden;pointer-events:none;transition:clip-path .8s var(--ease),visibility 0s .8s}
+#hero.open .menu{clip-path:inset(0);visibility:visible;pointer-events:auto;transition-delay:0s}
+:is(#loader,#hero) .menu a{position:relative;width:fit-content;font-family:var(--cal);font-size:clamp(2.4rem,9vw,8rem);line-height:1.1;color:var(--white);transition:opacity .4s ease}
+:is(#loader,#hero) .menu a::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.09em;background:var(--blue);box-shadow:0 0 30px rgba(0,0,255,.9);transform:scaleX(0);transform-origin:right;transition:transform .55s var(--ease)}
+:is(#loader,#hero) .menu a:hover::after,:is(#loader,#hero) .menu a:focus-visible::after{transform:scaleX(1);transform-origin:left}
+:is(#loader,#hero) .menu:hover a:not(:hover){opacity:.35}
+#hero.open .menu a{animation:mIn .9s var(--ease) calc(.3s + var(--i)*.09s) backwards}
+@keyframes mIn{from{opacity:0;translate:0 50px}}
+#loader.out{pointer-events:none;animation:lGlitch .5s steps(1) forwards,lFade .9s ease .35s forwards}
+#loader.out .glitch::before,#loader.out .glitch::after{animation-duration:.3s}
+@keyframes lGlitch{
+  0%{transform:translateX(-10px);filter:drop-shadow(6px 0 0 var(--blue))}
+  20%{transform:translateX(8px);filter:drop-shadow(-6px 0 0 var(--gray));clip-path:inset(0 0 60% 0)}
+  35%{transform:none;filter:none;clip-path:inset(40% 0 25% 0)}
+  50%{transform:translateX(-6px);filter:drop-shadow(5px 0 0 var(--blue));clip-path:none}
+  70%{transform:translateX(5px);filter:drop-shadow(-4px 0 0 var(--gray));clip-path:inset(15% 0 50% 0)}
+  85%{transform:none;filter:none;clip-path:none}
+  100%{transform:none;filter:none;clip-path:none}
+}
+@keyframes lFade{to{opacity:0}}
+@media(max-width:700px){:is(#loader,#hero) .bar{grid-template-columns:1fr auto;row-gap:1.4rem}
+:is(#loader,#hero) .cta{grid-column:1/-1;grid-row:1;justify-self:center}
+:is(#loader,#hero) .l-wrap{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;align-content:center}
+:is(#loader,#hero) .l-word,:is(#loader,#hero) .l-count{justify-self:center}
+:is(#loader,#hero) .l-ring{width:62vw}
+}
+@media(prefers-reduced-motion:reduce){:is(#loader,#hero) .glitch::before,:is(#loader,#hero) .glitch::after,:is(#loader,#hero) .run,:is(#loader,#hero) .dot{animation:none}
+}
